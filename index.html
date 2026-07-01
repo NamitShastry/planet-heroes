@@ -1,0 +1,477 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+<title>Planet Heroes</title>
+
+<style>
+
+*{
+margin:0;
+padding:0;
+box-sizing:border-box;
+font-family:Arial;
+}
+
+body{
+background:#08111f;
+color:white;
+}
+
+header{
+text-align:center;
+padding:20px;
+font-size:40px;
+font-weight:bold;
+background:#111827;
+}
+
+#planets{
+display:grid;
+grid-template-columns:repeat(auto-fit,minmax(250px,1fr));
+gap:20px;
+padding:20px;
+}
+
+.planet{
+background:#1f2937;
+padding:20px;
+border-radius:15px;
+text-align:center;
+transition:.3s;
+cursor:pointer;
+}
+
+.planet:hover{
+transform:scale(1.05);
+}
+
+button{
+padding:10px 20px;
+margin:5px;
+cursor:pointer;
+font-size:16px;
+border:none;
+border-radius:10px;
+}
+
+.attack{
+background:#dc2626;
+color:white;
+}
+
+.defend{
+background:#2563eb;
+color:white;
+}
+
+.special{
+background:#ca8a04;
+color:white;
+}
+
+.upgrade{
+background:#16a34a;
+color:white;
+}
+
+#battle{
+display:none;
+padding:20px;
+}
+
+.panel{
+background:#111827;
+padding:15px;
+margin:10px 0;
+border-radius:15px;
+}
+
+.bar{
+height:20px;
+background:#333;
+border-radius:10px;
+overflow:hidden;
+}
+
+.fill{
+height:100%;
+background:lime;
+}
+
+#log{
+height:220px;
+overflow:auto;
+background:black;
+padding:10px;
+border-radius:10px;
+}
+
+.card{
+display:inline-block;
+background:#1f2937;
+padding:10px;
+margin:5px;
+border-radius:10px;
+}
+
+</style>
+</head>
+
+<body>
+
+<header>PLANET HEROES</header>
+
+<div id="planets">
+
+<div class="planet">
+<h2>Dragon Fox</h2>
+<p>Hero: Ritugn</p>
+<p>Power: Sun</p>
+<button onclick="startHero('Ritugn','Sun',120,20,6)">
+Explore
+</button>
+</div>
+
+<div class="planet">
+<h2>Mount Off</h2>
+<p>Hero: Ultimate</p>
+<p>Power: Mountain</p>
+<button onclick="startHero('Ultimate','Mountain',150,15,5)">
+Explore
+</button>
+</div>
+
+<div class="planet">
+<h2>Turbo</h2>
+<p>Hero: Speedo</p>
+<p>Power: Speed</p>
+<button onclick="startHero('Speedo','Speed',100,30,8)">
+Explore
+</button>
+</div>
+
+<div class="planet">
+<h2>Wonder Of Water</h2>
+<p>Hero: Splasher</p>
+<p>Power: Water</p>
+<button onclick="startHero('Splasher','Water',110,18,7)">
+Explore
+</button>
+</div>
+
+<div class="planet">
+<h2>Gorilla Fox</h2>
+<p>Hero: Trasher</p>
+<p>Power: Gorilla</p>
+<button onclick="startHero('Trasher','Gorilla',140,25,5)">
+Explore
+</button>
+</div>
+
+</div>
+
+<div id="battle">
+
+<h2 id="battleTitle"></h2>
+
+<div class="panel">
+
+<h3>Your Hero</h3>
+
+<div class="bar">
+<div class="fill" id="playerBar"></div>
+</div>
+
+<p id="playerStats"></p>
+
+</div>
+
+<div class="panel">
+
+<h3>Enemy Hero</h3>
+
+<div class="bar">
+<div class="fill" id="enemyBar"></div>
+</div>
+
+<p id="enemyStats"></p>
+
+</div>
+
+<div class="panel">
+
+<button class="attack" onclick="attack()">
+⚔ Attack
+</button>
+
+<button class="defend" onclick="defend()">
+🛡 Defend
+</button>
+
+<button class="special" onclick="special()">
+✨ Special
+</button>
+
+<button class="upgrade" onclick="upgrade()">
+⬆ Upgrade
+</button>
+
+</div>
+
+<div class="panel">
+
+<h3>Cards</h3>
+
+<div class="card">Solar Blast</div>
+<div class="card">Energy Charge</div>
+<div class="card">Shield</div>
+<div class="card">Mega Strike</div>
+
+</div>
+
+<div class="panel">
+
+<h3>Mission</h3>
+
+<p id="mission">
+Defeat your enemy hero.
+</p>
+
+</div>
+
+<div class="panel">
+
+<h3>Battle Log</h3>
+
+<div id="log"></div>
+
+</div>
+
+</div>
+
+<script>
+
+let player;
+let enemy;
+let defending=false;
+
+const heroes=[
+{name:"Ritugn",power:"Sun",hp:120,atk:20,energy:6},
+{name:"Ultimate",power:"Mountain",hp:150,atk:15,energy:5},
+{name:"Speedo",power:"Speed",hp:100,atk:30,energy:8},
+{name:"Splasher",power:"Water",hp:110,atk:18,energy:7},
+{name:"Trasher",power:"Gorilla",hp:140,atk:25,energy:5}
+];
+
+function startHero(name,power,hp,atk,energy){
+
+document.getElementById("battle").style.display="block";
+
+player={
+name,power,hp,maxHp:hp,
+atk,energy,
+level:1
+};
+
+let enemies=heroes.filter(h=>h.name!==name);
+
+enemy={...enemies[Math.floor(Math.random()*enemies.length)]};
+
+enemy.maxHp=enemy.hp;
+
+update();
+
+}
+
+function advantage(a,b){
+
+if(a==="Sun" && b==="Water") return 1.25;
+if(a==="Water" && b==="Mountain") return 1.25;
+if(a==="Mountain" && b==="Gorilla") return 1.25;
+if(a==="Gorilla" && b==="Speed") return 1.25;
+if(a==="Speed" && b==="Sun") return 1.25;
+
+return 1;
+
+}
+
+function attack(){
+
+let damage=Math.floor(
+player.atk*
+advantage(player.power,enemy.power)
+);
+
+enemy.hp-=damage;
+
+log(player.name+" attacked for "+damage);
+
+enemyTurn();
+
+}
+
+function defend(){
+
+defending=true;
+
+log("Defense ready");
+
+enemyTurn();
+
+}
+
+function special(){
+
+if(player.energy<2){
+
+log("Not enough energy");
+
+return;
+
+}
+
+player.energy-=2;
+
+let damage=Math.floor(
+player.atk*2*
+advantage(player.power,enemy.power)
+);
+
+enemy.hp-=damage;
+
+log(player.name+" used SPECIAL for "+damage);
+
+enemyTurn();
+
+}
+
+function enemyTurn(){
+
+if(enemy.hp<=0){
+
+log("YOU WIN!");
+
+save();
+
+update();
+
+return;
+
+}
+
+let move="attack";
+
+if(enemy.hp<40 && enemy.energy>=2){
+move="special";
+}
+
+if(move==="special"){
+
+enemy.energy-=2;
+
+let damage=enemy.atk*2;
+
+if(defending){
+
+damage=Math.floor(damage/2);
+
+defending=false;
+
+}
+
+player.hp-=damage;
+
+log(enemy.name+" used special");
+
+}
+else{
+
+let damage=enemy.atk;
+
+if(defending){
+
+damage=Math.floor(damage/2);
+
+defending=false;
+
+}
+
+player.hp-=damage;
+
+log(enemy.name+" attacked");
+
+}
+
+if(player.hp<=0){
+
+log("GAME OVER");
+
+}
+
+update();
+
+}
+
+function upgrade(){
+
+player.level++;
+
+player.atk+=5;
+
+player.maxHp+=15;
+
+player.hp+=15;
+
+player.energy+=1;
+
+log("Hero upgraded to level "+player.level);
+
+update();
+
+}
+
+function update(){
+
+document.getElementById("battleTitle").innerHTML=
+player.name+" VS "+enemy.name;
+
+document.getElementById("playerStats").innerHTML=
+"HP: "+player.hp+
+" | Energy: "+player.energy+
+" | Level: "+player.level;
+
+document.getElementById("enemyStats").innerHTML=
+"HP: "+enemy.hp+
+" | Energy: "+enemy.energy;
+
+document.getElementById("playerBar").style.width=
+(player.hp/player.maxHp*100)+"%";
+
+document.getElementById("enemyBar").style.width=
+(enemy.hp/enemy.maxHp*100)+"%";
+
+}
+
+function log(text){
+
+document.getElementById("log").innerHTML+=
+text+"<br>";
+
+}
+
+function save(){
+
+localStorage.setItem(
+"planetHeroSave",
+JSON.stringify(player)
+);
+
+}
+
+</script>
+
+</body>
+</html>
